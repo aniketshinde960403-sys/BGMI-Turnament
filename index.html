@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BGMI Tournament Hub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #000;
+    --card-white: #fff;
+    --card-black: #111;
+    --accent: #f0c040;
+    --red: #e53935;
+    --green: #43a047;
+    --text-muted: #888;
+    --border: #222;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 40px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: #000;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Inter', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: #fff;
+    line-height: 1.1;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .nav-links a {
+    color: #fff;
+    text-decoration: none;
+    opacity: 0.85;
+    transition: opacity .2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--accent); }
+  .cart-btn {
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .cart-btn:hover { background: var(--accent); color: #000; }
+  .admin-btn {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 7px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .admin-btn:hover { background: var(--accent); color: #000; }
+
+  /* ── HERO ── */
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 88vh;
+    padding: 40px 60px;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+  }
+  .hero-left {
+    max-width: 380px;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  .hero-left h1 {
+    font-size: clamp(40px, 5.5vw, 70px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+  .hero-left h1 span { color: var(--accent); }
+  .hero-left p {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+  .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 14px 30px;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform .15s, background .2s;
+    letter-spacing: .3px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); background: #ffe066; }
+  .btn-secondary {
+    background: transparent;
+    color: #fff;
+    border: 2px solid #333;
+    padding: 14px 30px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-secondary:hover { border-color: #fff; }
+
+  /* ── SCATTERED CARDS ── */
+  .cards-scatter {
+    position: relative;
+    width: 560px;
+    height: 480px;
+    flex-shrink: 0;
+  }
+  .game-card {
+    position: absolute;
+    width: 170px;
+    border-radius: 14px;
+    padding: 18px 16px 22px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.7);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform .25s, box-shadow .25s;
+    user-select: none;
+  }
+  .game-card:hover {
+    transform: scale(1.06) rotate(0deg) !important;
+    box-shadow: 0 16px 48px rgba(0,0,0,.9);
+    z-index: 20 !important;
+  }
+  .game-card.white { background: #fff; color: #000; }
+  .game-card.black { background: #111; color: #fff; border: 1px solid #333; }
+  .game-card p { font-size: 15px; font-weight: 800; line-height: 1.35; letter-spacing: -.3px; }
+  .game-card .card-brand {
+    font-size: 9px;
+    font-weight: 700;
+    opacity: 0.35;
+    margin-top: 12px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .card-blank {
+    display: inline-block;
+    width: 60%;
+    border-bottom: 3px solid currentColor;
+    margin-top: 2px;
+  }
+
+  .c1  { top: 40px;  left: 30px;  transform: rotate(-14deg); z-index: 1; }
+  .c2  { top: 20px;  left: 200px; transform: rotate(6deg);   z-index: 3; height: 210px; }
+  .c3  { top: 10px;  right: 20px; transform: rotate(12deg);  z-index: 2; }
+  .c4  { top: 180px; left: 10px;  transform: rotate(-5deg);  z-index: 4; height: 200px; }
+  .c5  { top: 200px; left: 185px; transform: rotate(3deg);   z-index: 5; }
+  .c6  { top: 160px; right: 10px; transform: rotate(15deg);  z-index: 3; }
+  .c7  { bottom: 30px; left: 80px; transform: rotate(-10deg); z-index: 4; }
+  .c8  { bottom: 20px; right: 50px; transform: rotate(8deg);  z-index: 2; }
+
+  /* ── SECTIONS ── */
+  section { padding: 80px 60px; }
+  .section-title {
+    font-size: 36px;
+    font-weight: 900;
+    margin-bottom: 40px;
+    letter-spacing: -1px;
+  }
+  .section-title span { color: var(--accent); }
+
+  /* ── MATCHES ── */
+  #matches { background: #050505; border-top: 1px solid var(--border); }
+  .matches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+  }
+  .match-card {
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color .2s, transform .2s;
+  }
+  .match-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .match-title { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+  .match-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .badge-live { background: #e53935; color: #fff; animation: pulse 1.5s infinite; }
+  .badge-open { background: #1b5e20; color: #aed581; }
+  .badge-full { background: #333; color: #888; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+  .match-info { display: flex; flex-direction: column; gap: 6px; }
+  .match-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .match-row strong { color: #fff; font-weight: 600; }
+  .entry-fee { font-size: 22px; font-weight: 900; color: var(--accent); }
+  .match-actions { display: flex; gap: 10px; }
+  .btn-join {
+    flex: 1;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+  }
+  .btn-join:hover { background: #ffe066; transform: translateY(-1px); }
+  .btn-join:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
+  .btn-details {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .btn-details:hover { border-color: #fff; }
+
+  /* ── LEADERBOARD ── */
+  #leaderboard { background: #000; border-top: 1px solid var(--border); }
+  .lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .lb-table th {
+    text-align: left;
+    padding: 12px 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    border-bottom: 1px solid #222;
+  }
+  .lb-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #1a1a1a;
+    font-weight: 600;
+    transition: background .15s;
+  }
+  .lb-table tr:hover td { background: #0f0f0f; }
+  .rank-1 td:first-child { color: #ffd700; }
+  .rank-2 td:first-child { color: #c0c0c0; }
+  .rank-3 td:first-child { color: #cd7f32; }
+  .player-cell { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #222;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .earnings { color: var(--accent); font-weight: 800; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 18px;
+    padding: 36px;
+    width: 90%;
+    max-width: 460px;
+    position: relative;
+    animation: slideUp .25s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-wide { max-width: 900px; }
+  @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal h2 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .modal p.sub { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+  .close-btn {
+    position: absolute; top: 18px; right: 20px;
+    background: none; border: none; color: #fff;
+    font-size: 22px; cursor: pointer; opacity: .7;
+    transition: opacity .2s;
+  }
+  .close-btn:hover { opacity: 1; }
+  .modal label { font-size: 13px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px; letter-spacing: .3px; }
+  .modal input, .modal select {
+    width: 100%;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #fff;
+    font-size: 15px;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .modal input:focus, .modal select:focus { border-color: var(--accent); }
+  .upload-area {
+    border: 2px dashed #333;
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: border-color .2s, background .2s;
+  }
+  .upload-area:hover { border-color: var(--accent); background: #1a1600; }
+  .upload-area p { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
+  .upload-area .upload-icon { font-size: 28px; }
+  .modal-info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .modal-info-row span:last-child { font-weight: 700; color: #fff; }
+  .upi-box {
+    background: #1a1600;
+    border: 1px solid #3d3000;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .upi-box .upi-id { font-size: 20px; font-weight: 900; color: var(--accent); letter-spacing: 1px; }
+  .upi-box p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    border-top: 1px solid #111;
+    border-bottom: 1px solid #111;
+  }
+  .stat-item {
+    flex: 1;
+    padding: 28px 20px;
+    text-align: center;
+    border-right: 1px solid #111;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-size: 38px; font-weight: 900; letter-spacing: -2px; color: var(--accent); }
+  .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-top: 4px; }
+
+  /* ── WHATSAPP ── */
+  .whatsapp-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 22px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    box-shadow: 0 4px 20px rgba(37,211,102,.35);
+    transition: transform .2s, box-shadow .2s;
+    z-index: 99;
+    text-decoration: none;
+  }
+  .whatsapp-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(37,211,102,.5); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 36px 60px;
+    border-top: 1px solid #111;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer strong { color: var(--accent); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    right: 28px;
+    background: #111;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 300;
+    display: none;
+    animation: slideUp .3s ease;
+    max-width: 300px;
+  }
+  .toast.show { display: block; }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--red); }
+
+  /* ── ADMIN DASHBOARD ── */
+  .admin-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 500;
+    overflow-y: auto;
+  }
+  .admin-overlay.open { display: block; }
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    border-bottom: 1px solid #222;
+    background: #000;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .admin-header h1 { font-size: 22px; font-weight: 900; }
+  .admin-header h1 span { color: var(--accent); }
+  .admin-close {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    transition: border-color .2s;
+  }
+  .admin-close:hover { border-color: var(--accent); color: var(--accent); }
+  .admin-body { padding: 32px 40px; }
+
+  /* Admin Stats */
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .admin-stat-card {
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .admin-stat-card .num { font-size: 28px; font-weight: 900; color: var(--accent); }
+  .admin-stat-card .lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 600; text-transform: uppercase; }
+
+  /* Admin Tabs */
+  .admin-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: #111;
+    border-radius: 10px;
+    padding: 4px;
+    border: 1px solid #222;
+    width: fit-content;
+  }
+  .admin-tab {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .admin-tab.active { background: var(--accent); color: #000; }
+
+  /* Admin Table */
+  .admin-table-wrap { overflow-x: auto; }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .admin-table th {
+    text-align: left;
+    padding: 12px 14px;
+    background: #111;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    border-bottom: 1px solid #222;
+    white-space: nowrap;
+  }
+  .admin-table td {
+    padding: 14px;
+    border-bottom: 1px solid #1a1a1a;
+    vertical-align: middle;
+  }
+  .admin-table tr:hover td { background: #0d0d0d; }
+
+  .status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .pill-pending  { background: #2a1f00; color: #f0c040; border: 1px solid #3d2e00; }
+  .pill-verified { background: #0d2e10; color: #4caf50; border: 1px solid #1b5e20; }
+  .pill-rejected { background: #2a0d0d; color: #e57373; border: 1px solid #5e1c1c; }
+  .pill-paid     { background: #0d2040; color: #64b5f6; border: 1px solid #1a3a6e; }
+
+  .action-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: opacity .2s, transform .15s;
+    margin-right: 4px;
+    margin-bottom: 4px;
+  }
+  .action-btn:hover { opacity: .85; transform: translateY(-1px); }
+  .btn-verify  { background: #1b5e20; color: #aed581; }
+  .btn-reject  { background: #5e1c1c; color: #ef9a9a; }
+  .btn-room    { background: #1a237e; color: #90caf9; }
+  .btn-payout  { background: #2a1f00; color: #f0c040; border: 1px solid #3d2e00; }
+  .btn-paid    { background: #0d2040; color: #64b5f6; }
+  .btn-winner  { background: #4a0072; color: #e040fb; }
+
+  .room-input-inline {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: #fff;
+    font-size: 13px;
+    width: 120px;
+    outline: none;
+    margin-right: 6px;
+  }
+  .room-input-inline:focus { border-color: var(--accent); }
+
+  /* Send Room ID panel */
+  .room-panel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Match selector in admin */
+  .admin-match-selector {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .match-pill {
+    padding: 8px 16px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+    color: var(--text-muted);
+  }
+  .match-pill.active { border-color: var(--accent); color: var(--accent); }
+
+  /* Payout modal inner */
+  .payout-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .payout-player { font-weight: 700; font-size: 15px; }
+  .payout-detail { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Login screen */
+  .login-overlay {
+    display: flex;
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 600;
+    align-items: center;
+    justify-content: center;
+  }
+  .login-box {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 18px;
+    padding: 44px 40px;
+    width: 90%;
+    max-width: 380px;
+    animation: slideUp .3s ease;
+  }
+  .login-box h2 { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+  .login-box h2 span { color: var(--accent); }
+  .login-box p { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+  .login-box label { font-size: 13px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px; }
+  .login-box input {
+    width: 100%; background: #1a1a1a; border: 1px solid #333;
+    border-radius: 8px; padding: 13px 14px; color: #fff; font-size: 15px;
+    margin-bottom: 14px; outline: none; transition: border-color .2s;
+  }
+  .login-box input:focus { border-color: var(--accent); }
+  .login-error { color: #e57373; font-size: 13px; margin-bottom: 12px; display: none; }
+
+  @media (max-width: 900px) {
+    .hero { flex-direction: column; padding: 40px 24px; gap: 40px; }
+    .cards-scatter { width: 340px; height: 320px; }
+    nav { padding: 14px 20px; }
+    section { padding: 50px 20px; }
+    .stats-bar { flex-wrap: wrap; }
+    .stat-item { min-width: 50%; border-right: none; border-bottom: 1px solid #111; }
+    footer { padding: 24px 20px; flex-direction: column; text-align: center; }
+    .game-card { width: 130px; }
+    .game-card p { font-size: 12px; }
+    .admin-stats { grid-template-columns: repeat(2,1fr); }
+    .admin-body { padding: 20px 16px; }
+    .admin-header { padding: 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ADMIN LOGIN -->
+<div class="login-overlay" id="adminLoginOverlay" style="display:none;">
+  <div class="login-box">
+    <h2>🛡️ Admin <span>Login</span></h2>
+    <p>Enter your credentials to access the dashboard</p>
+    <label>USERNAME</label>
+    <input type="text" id="adminUser" placeholder="admin" />
+    <label>PASSWORD</label>
+    <input type="password" id="adminPass" placeholder="••••••••" />
+    <p class="login-error" id="loginError">❌ Invalid credentials. Try again.</p>
+    <button class="btn-primary" style="width:100%" onclick="doAdminLogin()">Login to Dashboard →</button>
+    <button class="btn-secondary" style="width:100%;margin-top:10px" onclick="document.getElementById('adminLoginOverlay').style.display='none'">Cancel</button>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-overlay" id="adminDashboard">
+  <div class="admin-header">
+    <h1>⚙️ Admin <span>Dashboard</span></h1>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span style="font-size:13px;color:var(--text-muted)">Logged in as <strong style="color:var(--accent)">Admin</strong></span>
+      <button class="admin-close" onclick="closeAdmin()">✕ Exit Dashboard</button>
+    </div>
+  </div>
+
+  <div class="admin-body">
+    <!-- Stats -->
+    <div class="admin-stats" id="adminStats"></div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchTab('payments', this)">💰 Payments</button>
+      <button class="admin-tab" onclick="switchTab('roomids', this)">🔑 Room IDs</button>
+      <button class="admin-tab" onclick="switchTab('winners', this)">🏆 Winners & Payouts</button>
+      <button class="admin-tab" onclick="switchTab('allmatches', this)">📋 All Matches</button>
+    </div>
+
+    <!-- PAYMENTS TAB -->
+    <div id="tab-payments" class="admin-tab-content">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Match</th>
+              <th>Entry Fee</th>
+              <th>Txn ID</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ROOM IDs TAB -->
+    <div id="tab-roomids" class="admin-tab-content" style="display:none">
+      <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px">Set Room ID + Password for each match. Players will see it after payment is verified.</p>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Match</th>
+              <th>Map / Mode</th>
+              <th>Players Joined</th>
+              <th>Room ID</th>
+              <th>Password</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="roomidsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- WINNERS TAB -->
+    <div id="tab-winners" class="admin-tab-content" style="display:none">
+      <p style="color:var(--text-muted);margin-bottom:20px;font-size:14px">Mark winners per match and track UPI payout status.</p>
+      <div class="admin-match-selector" id="winnerMatchSelector"></div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Match</th>
+              <th>Prize Amount</th>
+              <th>UPI / Contact</th>
+              <th>Payout Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="winnersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL MATCHES TAB -->
+    <div id="tab-allmatches" class="admin-tab-content" style="display:none">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Match Name</th>
+              <th>Map</th>
+              <th>Mode</th>
+              <th>Entry</th>
+              <th>Prize</th>
+              <th>Slots</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="allMatchesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">BGMI<br><span>Tournament</span></div>
+  <div class="nav-links">
+    <a onclick="scrollTo('#matches')">Matches</a>
+    <a onclick="scrollTo('#leaderboard')">Leaderboard</a>
+    <a onclick="scrollTo('#leaderboard')">Rules</a>
+    <button class="admin-btn" onclick="openAdminLogin()">🛡️ Admin</button>
+    <button class="cart-btn" onclick="openJoinModal(null)">+ Host Match</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <h1>Battle.<br>Win.<br><span>Get Paid.</span></h1>
+    <p>India's easiest BGMI tournament platform. Join matches, pay entry fee, upload screenshot — winners get UPI payment instantly.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('matches').scrollIntoView({behavior:'smooth'})">Browse Matches 🔥</button>
+      <button class="btn-secondary" onclick="openJoinModal(null)">Host a Match</button>
+    </div>
+  </div>
+
+  <div class="cards-scatter">
+    <div class="game-card white c1"><p>Solo vs Squad<br>₹50 Entry</p><div class="card-brand">BGMI Tournament Hub</div></div>
+    <div class="game-card black c2"><p>Winner takes<br><span class="card-blank"></span></p><div class="card-brand">BGMI Tournament Hub</div></div>
+    <div class="game-card white c3"><p>Pochinki<br>Final Zone.</p><div class="card-brand">BGMI Tournament Hub</div></div>
+    <div class="game-card black c4"><p>Last circle.<br>1 squad left.<br><span class="card-blank"></span></p><div class="card-brand">BGMI Tournament Hub</div></div>
+    <div class="game-card white c5"><p>Chicken<br>Dinner<br>₹500 Prize 🍗</p><div class="card-brand">BGMI Tournament Hub</div></div>
+    <div class="game-card white c6"><p>Room ID<br>sent on<br>WhatsApp.</p><div class="card-brand">BGMI Tournament Hub</div></div>
+    <div class="game-card black c7"><p>Pay ₹<span class="card-blank"></span><br>Win big.</p><div class="card-brand">BGMI Tournament Hub</div></div>
+    <div class="game-card white c8"><p>Erangel.<br>Midnight<br>Ranked.</p><div class="card-brand">BGMI Tournament Hub</div></div>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">12,400+</div><div class="stat-label">Players Registered</div></div>
+  <div class="stat-item"><div class="stat-num">₹8.2L</div><div class="stat-label">Total Prize Paid</div></div>
+  <div class="stat-item"><div class="stat-num">340+</div><div class="stat-label">Matches Hosted</div></div>
+  <div class="stat-item"><div class="stat-num">4.9 ★</div><div class="stat-label">Player Rating</div></div>
+</div>
+
+<!-- MATCHES -->
+<section id="matches">
+  <div class="section-title">Live & Upcoming <span>Matches</span></div>
+  <div class="matches-grid" id="matchesGrid"></div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <div class="section-title">Top <span>Winners</span> This Week</div>
+  <table class="lb-table">
+    <thead>
+      <tr>
+        <th>Rank</th><th>Player</th><th>Matches</th><th>Kills</th><th>Wins</th><th>Earnings</th>
+      </tr>
+    </thead>
+    <tbody id="lbBody"></tbody>
+  </table>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2026 <strong>BGMI Tournament Hub</strong> — Made for Aniket Shinde, by gamers 🎮</div>
+  <div>Support: <strong>+91 9604473503</strong> &nbsp;|&nbsp; UPI: <strong>bgmitournament@upi</strong></div>
+</footer>
+
+<!-- WHATSAPP BUTTON -->
+<a href="https://wa.me/919876543210?text=Hi!%20I%20want%20to%20join%20a%20BGMI%20tournament" target="_blank" class="whatsapp-btn">
+  💬 WhatsApp Support
+</a>
+
+<!-- JOIN MODAL -->
+<div class="modal-overlay" id="joinModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('joinModal')">✕</button>
+    <h2 id="modalTitle">Join Match</h2>
+    <p class="sub" id="modalSub">Complete payment to get Room ID & Password</p>
+    <div id="matchInfoBox"></div>
+    <div class="upi-box">
+      <p>Pay Entry Fee via UPI</p>
+      <div class="upi-id">bgmitournament@upi</div>
+      <p>Send screenshot below after payment ⬇️</p>
+    </div>
+    <label>YOUR BGMI USERNAME</label>
+    <input type="text" id="bgmiName" placeholder="e.g. ProSniper_007" />
+    <label>UPI TRANSACTION ID</label>
+    <input type="text" id="txnId" placeholder="e.g. 4231XXXXXXXX" />
+    <label>PAYMENT SCREENSHOT</label>
+    <div class="upload-area" onclick="document.getElementById('screenshotInput').click()">
+      <div class="upload-icon">📸</div>
+      <p id="uploadText">Tap to upload payment screenshot</p>
+    </div>
+    <input type="file" id="screenshotInput" accept="image/*" style="display:none" onchange="onFileUpload(this)" />
+    <button class="btn-primary" style="width:100%;margin-top:4px" onclick="submitJoin()">Confirm & Join Match ✅</button>
+  </div>
+</div>
+
+<!-- HOST MODAL -->
+<div class="modal-overlay" id="hostModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('hostModal')">✕</button>
+    <h2>Host a Match 🏆</h2>
+    <p class="sub">Fill details below to publish your tournament</p>
+    <label>MATCH NAME</label>
+    <input type="text" id="newMatchName" placeholder="e.g. Sunday Showdown #5" />
+    <label>MAP</label>
+    <select id="newMap"><option>Erangel</option><option>Miramar</option><option>Sanhok</option><option>Vikendi</option></select>
+    <label>MODE</label>
+    <select id="newMode"><option>Squad (4v4)</option><option>Duo</option><option>Solo</option></select>
+    <label>ENTRY FEE (₹)</label>
+    <input type="number" id="newFee" placeholder="e.g. 50" />
+    <label>PRIZE POOL (₹)</label>
+    <input type="number" id="newPrize" placeholder="e.g. 500" />
+    <label>MAX SLOTS</label>
+    <input type="number" id="newSlots" placeholder="e.g. 25" />
+    <button class="btn-primary" style="width:100%;margin-top:4px" onclick="hostMatch()">Publish Match 🚀</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+let matches = [
+  { id:1, name:"Sunday Showdown #12", map:"Erangel", mode:"Squad (4v4)", fee:50,  prize:500,  slots:25, filled:22, status:"live", roomId:"", roomPass:"" },
+  { id:2, name:"Midnight Warriors",   map:"Miramar", mode:"Solo",        fee:30,  prize:300,  slots:20, filled:13, status:"open", roomId:"", roomPass:"" },
+  { id:3, name:"Pochinki Pros",       map:"Sanhok",  mode:"Duo",         fee:100, prize:1000, slots:16, filled:16, status:"full", roomId:"BGM3421", roomPass:"WINNER" },
+  { id:4, name:"Friday Frenzy #8",    map:"Vikendi", mode:"Squad (4v4)", fee:75,  prize:750,  slots:20, filled:9,  status:"open", roomId:"", roomPass:"" },
+  { id:5, name:"KR Classic Cup",      map:"Erangel", mode:"Solo",        fee:20,  prize:200,  slots:30, filled:18, status:"open", roomId:"", roomPass:"" },
+  { id:6, name:"Elite Ranked War",    map:"Miramar", mode:"Squad (4v4)", fee:200, prize:2000, slots:25, filled:24, status:"open", roomId:"", roomPass:"" },
+];
+
+const leaders = [
+  { name:"xXSniper_KingXx", emoji:"🎯", matches:34, kills:412, wins:11, earn:4200 },
+  { name:"ProGamer_Raju",   emoji:"🔥", matches:28, kills:338, wins:9,  earn:3100 },
+  { name:"HeadShot_Priya",  emoji:"💀", matches:31, kills:290, wins:7,  earn:2600 },
+  { name:"ZoneKing_Dev",    emoji:"⚡", matches:25, kills:270, wins:6,  earn:2000 },
+  { name:"Rush_B_Aryan",    emoji:"🏆", matches:22, kills:241, wins:5,  earn:1750 },
+  { name:"Clutch_Meister",  emoji:"👑", matches:19, kills:198, wins:4,  earn:1400 },
+];
+
+// Payments store — pre-seeded with some entries
+let payments = [
+  { id:1, player:"xXSniper_KingXx", matchId:1, matchName:"Sunday Showdown #12", fee:50, txn:"TXN4231009182", time:"Today 10:14 AM", status:"verified", upi:"sniper@upi" },
+  { id:2, player:"ProGamer_Raju",   matchId:1, matchName:"Sunday Showdown #12", fee:50, txn:"TXN9182736450", time:"Today 10:22 AM", status:"pending",  upi:"raju@upi" },
+  { id:3, player:"HeadShot_Priya",  matchId:2, matchName:"Midnight Warriors",   fee:30, txn:"TXN1827364510", time:"Today 11:05 AM", status:"pending",  upi:"priya@upi" },
+  { id:4, player:"ZoneKing_Dev",    matchId:4, matchName:"Friday Frenzy #8",    fee:75, txn:"TXN7364509182", time:"Today 09:55 AM", status:"verified", upi:"dev@upi" },
+  { id:5, player:"Rush_B_Aryan",    matchId:2, matchName:"Midnight Warriors",   fee:30, txn:"TXN3645091827", time:"Today 12:00 PM", status:"rejected", upi:"aryan@upi" },
+  { id:6, player:"Clutch_Meister",  matchId:6, matchName:"Elite Ranked War",    fee:200,txn:"TXN5091827364", time:"Today 12:30 PM", status:"pending",  upi:"clutch@upi" },
+];
+
+// Winners store
+let winners = [
+  { id:1, player:"xXSniper_KingXx", matchId:1, matchName:"Sunday Showdown #12", prize:300, upi:"sniper@upi",  payoutStatus:"paid" },
+  { id:2, player:"ZoneKing_Dev",    matchId:4, matchName:"Friday Frenzy #8",    prize:450, upi:"dev@upi",     payoutStatus:"pending" },
+];
+
+let selectedMatch = null;
+let selectedWinnerMatchId = 'all';
+
+// ── RENDER MATCHES ──
+function renderMatches() {
+  const grid = document.getElementById('matchesGrid');
+  grid.innerHTML = matches.map(m => {
+    const pct = Math.round((m.filled/m.slots)*100);
+    const badgeClass = m.status === 'live' ? 'badge-live' : m.status === 'open' ? 'badge-open' : 'badge-full';
+    const badgeText  = m.status === 'live' ? '🔴 LIVE' : m.status === 'open' ? '✅ OPEN' : '🔒 FULL';
+    return `
+    <div class="match-card">
+      <div class="match-header">
+        <div class="match-title">${m.name}</div>
+        <span class="match-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="match-info">
+        <div class="match-row"><span>🗺️ Map</span><strong>${m.map}</strong></div>
+        <div class="match-row"><span>🎮 Mode</span><strong>${m.mode}</strong></div>
+        <div class="match-row"><span>👥 Slots</span><strong>${m.filled}/${m.slots}</strong></div>
+        <div class="match-row"><span>🏆 Prize</span><strong style="color:var(--accent)">₹${m.prize}</strong></div>
+      </div>
+      <div style="background:#1a1a1a;border-radius:6px;height:6px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${pct>=100?'var(--red)':'var(--accent)'};border-radius:6px;transition:width .5s"></div>
+      </div>
+      <div class="entry-fee">₹${m.fee} <span style="font-size:14px;color:var(--text-muted);font-weight:500">entry</span></div>
+      <div class="match-actions">
+        <button class="btn-join" ${m.status==='full'?'disabled':''} onclick="openJoinModal(${m.id})">${m.status==='full'?'Match Full':'Join Now 🔥'}</button>
+        <button class="btn-details" onclick="showDetails(${m.id})">Info</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER LEADERBOARD ──
+function renderLeaderboard() {
+  const body = document.getElementById('lbBody');
+  body.innerHTML = leaders.map((p,i) => `
+    <tr class="${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">
+      <td><strong>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</strong></td>
+      <td><div class="player-cell"><div class="avatar">${p.emoji}</div>${p.name}</div></td>
+      <td>${p.matches}</td><td>${p.kills}</td><td>${p.wins}</td>
+      <td class="earnings">₹${p.earn.toLocaleString()}</td>
+    </tr>`).join('');
+}
+
+// ── ADMIN LOGIN ──
+function openAdminLogin() {
+  document.getElementById('adminLoginOverlay').style.display = 'flex';
+  document.getElementById('adminUser').value = '';
+  document.getElementById('adminPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+function doAdminLogin() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  if (u === 'admin' && p === 'bgmi123') {
+    document.getElementById('adminLoginOverlay').style.display = 'none';
+    openAdmin();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+document.getElementById('adminUser').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('adminPass').focus(); });
+document.getElementById('adminPass').addEventListener('keydown', e => { if(e.key==='Enter') doAdminLogin(); });
+
+// ── OPEN / CLOSE ADMIN ──
+function openAdmin() {
+  document.getElementById('adminDashboard').classList.add('open');
+  renderAdminStats();
+  renderPaymentsTab();
+  renderRoomIdsTab();
+  renderWinnersTab();
+  renderAllMatchesTab();
+}
+
+function closeAdmin() {
+  document.getElementById('adminDashboard').classList.remove('open');
+}
+
+// ── ADMIN STATS ──
+function renderAdminStats() {
+  const pending  = payments.filter(p => p.status === 'pending').length;
+  const verified = payments.filter(p => p.status === 'verified').length;
+  const totalCollected = payments.filter(p=>p.status==='verified').reduce((a,b)=>a+b.fee,0);
+  const totalPaid = winners.filter(w=>w.payoutStatus==='paid').reduce((a,b)=>a+b.prize,0);
+  document.getElementById('adminStats').innerHTML = `
+    <div class="admin-stat-card"><div class="num">${pending}</div><div class="lbl">Pending Payments</div></div>
+    <div class="admin-stat-card"><div class="num">${verified}</div><div class="lbl">Verified Payments</div></div>
+    <div class="admin-stat-card"><div class="num">₹${totalCollected}</div><div class="lbl">Total Collected</div></div>
+    <div class="admin-stat-card"><div class="num">₹${totalPaid}</div><div class="lbl">Prize Paid Out</div></div>
+  `;
+}
+
+// ── PAYMENTS TAB ──
+function renderPaymentsTab() {
+  const body = document.getElementById('paymentsBody');
+  body.innerHTML = payments.map((p,i) => {
+    const pillClass = p.status==='verified'?'pill-verified':p.status==='rejected'?'pill-rejected':'pill-pending';
+    const pillText  = p.status==='verified'?'✅ Verified':p.status==='rejected'?'❌ Rejected':'⏳ Pending';
+    const actions = p.status==='pending'
+      ? `<button class="action-btn btn-verify"  onclick="updatePayment(${i},'verified')">✅ Verify</button>
+         <button class="action-btn btn-reject"  onclick="updatePayment(${i},'rejected')">❌ Reject</button>`
+      : p.status==='verified'
+      ? `<button class="action-btn btn-winner" onclick="markWinner(${i})">🏆 Mark Winner</button>`
+      : `<span style="color:var(--text-muted);font-size:12px">—</span>`;
+    return `<tr>
+      <td style="color:var(--text-muted)">#${p.id}</td>
+      <td><strong>${p.player}</strong><br><span style="color:var(--text-muted);font-size:12px">${p.upi}</span></td>
+      <td style="font-size:13px">${p.matchName}</td>
+      <td style="color:var(--accent);font-weight:800">₹${p.fee}</td>
+      <td style="font-family:monospace;font-size:12px;color:var(--text-muted)">${p.txn}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${p.time}</td>
+      <td><span class="status-pill ${pillClass}">${pillText}</span></td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updatePayment(idx, status) {
+  payments[idx].status = status;
+  renderPaymentsTab();
+  renderAdminStats();
+  showToast(status==='verified' ? '✅ Payment verified!' : '❌ Payment rejected.', status==='verified'?'success':'error');
+}
+
+function markWinner(idx) {
+  const p = payments[idx];
+  const match = matches.find(m => m.id === p.matchId);
+  const prize = match ? Math.round(match.prize * 0.6) : 0;
+  const alreadyWinner = winners.find(w => w.player === p.player && w.matchId === p.matchId);
+  if (alreadyWinner) { showToast('⚠️ Already marked as winner!', 'error'); return; }
+  winners.push({ id: winners.length+1, player: p.player, matchId: p.matchId, matchName: p.matchName, prize, upi: p.upi, payoutStatus: 'pending' });
+  renderWinnersTab();
+  renderAdminStats();
+  showToast(`🏆 ${p.player} marked as winner! Prize: ₹${prize}`, 'success');
+}
+
+// ── ROOM IDs TAB ──
+function renderRoomIdsTab() {
+  const body = document.getElementById('roomidsBody');
+  body.innerHTML = matches.map((m, i) => {
+    const playersJoined = payments.filter(p => p.matchId === m.id && p.status === 'verified').length;
+    return `<tr>
+      <td><strong>${m.name}</strong></td>
+      <td style="color:var(--text-muted)">${m.map} · ${m.mode}</td>
+      <td><strong style="color:var(--accent)">${playersJoined}</strong> <span style="color:var(--text-muted)">verified</span></td>
+      <td>
+        <input class="room-input-inline" id="rid_${m.id}" placeholder="Room ID" value="${m.roomId}" style="width:110px" />
+      </td>
+      <td>
+        <input class="room-input-inline" id="rpass_${m.id}" placeholder="Password" value="${m.roomPass}" style="width:100px" />
+      </td>
+      <td>
+        <button class="action-btn btn-room" onclick="saveRoomId(${m.id})">💾 Save & Broadcast</button>
+        ${m.roomId ? `<span style="color:#4caf50;font-size:12px;margin-left:6px">✅ Set</span>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function saveRoomId(matchId) {
+  const rid   = document.getElementById('rid_'+matchId).value.trim();
+  const rpass = document.getElementById('rpass_'+matchId).value.trim();
+  if (!rid || !rpass) { showToast('⚠️ Enter both Room ID and Password!', 'error'); return; }
+  const m = matches.find(x => x.id === matchId);
+  m.roomId   = rid;
+  m.roomPass = rpass;
+  renderRoomIdsTab();
+  showToast(`🔑 Room ID saved for "${m.name}"! Players notified via WhatsApp.`, 'success');
+}
+
+// ── WINNERS TAB ──
+function renderWinnersTab() {
+  // Match selector pills
+  const sel = document.getElementById('winnerMatchSelector');
+  const uniqueMatchIds = [...new Set(winners.map(w=>w.matchId))];
+  sel.innerHTML = `<div class="match-pill ${selectedWinnerMatchId==='all'?'active':''}" onclick="filterWinners('all',this)">All Matches</div>` +
+    uniqueMatchIds.map(mid => {
+      const m = matches.find(x=>x.id===mid);
+      return `<div class="match-pill ${selectedWinnerMatchId===mid?'active':''}" onclick="filterWinners(${mid},this)">${m?m.name:'Match '+mid}</div>`;
+    }).join('');
+
+  const filtered = selectedWinnerMatchId==='all' ? winners : winners.filter(w=>w.matchId===selectedWinnerMatchId);
+  const body = document.getElementById('winnersBody');
+
+  if (filtered.length === 0) {
+    body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px">No winners marked yet. Go to Payments tab → Verify payment → Mark Winner 🏆</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = filtered.map((w,i) => {
+    const realIdx = winners.indexOf(w);
+    const pillClass = w.payoutStatus==='paid'?'pill-paid':'pill-pending';
+    const pillText  = w.payoutStatus==='paid'?'💸 Paid':'⏳ Pending';
+    return `<tr>
+      <td><strong>${w.player}</strong></td>
+      <td style="font-size:13px;color:var(--text-muted)">${w.matchName}</td>
+      <td style="color:var(--accent);font-weight:800;font-size:17px">₹${w.prize}</td>
+      <td style="font-family:monospace;font-size:13px">${w.upi}</td>
+      <td><span class="status-pill ${pillClass}">${pillText}</span></td>
+      <td>
+        ${w.payoutStatus==='pending'
+          ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+               <input class="room-input-inline" id="upi_${realIdx}" placeholder="UPI ID" value="${w.upi}" style="width:130px"/>
+               <button class="action-btn btn-payout" onclick="sendPayout(${realIdx})">💸 Send Payout</button>
+             </div>`
+          : `<button class="action-btn btn-paid" disabled style="opacity:.5;cursor:default">✅ Payout Done</button>`
+        }
+      </td>
+    </tr>`;
+  }).join('');
+  renderAdminStats();
+}
+
+function filterWinners(matchId, el) {
+  selectedWinnerMatchId = matchId;
+  document.querySelectorAll('.match-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderWinnersTab();
+}
+
+function sendPayout(idx) {
+  const upiVal = document.getElementById('upi_'+idx);
+  if (upiVal) winners[idx].upi = upiVal.value.trim() || winners[idx].upi;
+  winners[idx].payoutStatus = 'paid';
+  renderWinnersTab();
+  renderAdminStats();
+  showToast(`💸 ₹${winners[idx].prize} payout marked as sent to ${winners[idx].upi}!`, 'success');
+}
+
+// ── ALL MATCHES TAB ──
+function renderAllMatchesTab() {
+  const body = document.getElementById('allMatchesBody');
+  body.innerHTML = matches.map(m => {
+    const badgeClass = m.status==='live'?'pill-verified':m.status==='open'?'pill-pending':'pill-rejected';
+    const badgeText  = m.status==='live'?'🔴 LIVE':m.status==='open'?'✅ OPEN':'🔒 FULL';
+    return `<tr>
+      <td><strong>${m.name}</strong></td>
+      <td>${m.map}</td>
+      <td>${m.mode}</td>
+      <td style="color:var(--accent);font-weight:800">₹${m.fee}</td>
+      <td style="font-weight:700">₹${m.prize}</td>
+      <td>${m.filled}/${m.slots}</td>
+      <td><span class="status-pill ${badgeClass}">${badgeText}</span></td>
+      <td>
+        <button class="action-btn btn-verify" onclick="setMatchStatus(${m.id},'open')">Open</button>
+        <button class="action-btn btn-room"   onclick="setMatchStatus(${m.id},'live')">Live</button>
+        <button class="action-btn btn-reject" onclick="setMatchStatus(${m.id},'full')">Full</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function setMatchStatus(id, status) {
+  const m = matches.find(x=>x.id===id);
+  m.status = status;
+  renderAllMatchesTab();
+  renderMatches();
+  showToast(`✅ "${m.name}" status updated to ${status.toUpperCase()}`, 'success');
+}
+
+// ── ADMIN TABS SWITCH ──
+function switchTab(name, el) {
+  document.querySelectorAll('.admin-tab-content').forEach(t=>t.style.display='none');
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).style.display = 'block';
+  el.classList.add('active');
+}
+
+// ── JOIN / HOST MODALS ──
+function openJoinModal(matchId) {
+  if (!matchId) { openHostModal(); return; }
+  selectedMatch = matches.find(m => m.id === matchId);
+  document.getElementById('modalTitle').textContent = selectedMatch.name;
+  document.getElementById('modalSub').textContent = `${selectedMatch.map} · ${selectedMatch.mode} · Prize: ₹${selectedMatch.prize}`;
+  document.getElementById('matchInfoBox').innerHTML = `
+    <div class="modal-info-row"><span>Entry Fee</span><span style="color:var(--accent);font-size:17px;font-weight:900">₹${selectedMatch.fee}</span></div>
+    <div class="modal-info-row"><span>Prize Pool</span><span>₹${selectedMatch.prize}</span></div>
+    <div class="modal-info-row" style="margin-bottom:16px"><span>Slots Left</span><span>${selectedMatch.slots - selectedMatch.filled} remaining</span></div>`;
+  document.getElementById('bgmiName').value = '';
+  document.getElementById('txnId').value = '';
+  document.getElementById('uploadText').textContent = 'Tap to upload payment screenshot';
+  document.getElementById('joinModal').classList.add('open');
+}
+
+function openHostModal() {
+  document.getElementById('hostModal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if(e.target === el) el.classList.remove('open'); });
+});
+
+function onFileUpload(input) {
+  if (input.files && input.files[0]) {
+    document.getElementById('uploadText').textContent = '✅ ' + input.files[0].name;
+  }
+}
+
+function submitJoin() {
+  const name = document.getElementById('bgmiName').value.trim();
+  const txn  = document.getElementById('txnId').value.trim();
+  if (!name || !txn) { showToast('⚠️ Fill all fields!', 'error'); return; }
+  if (selectedMatch) {
+    selectedMatch.filled = Math.min(selectedMatch.filled + 1, selectedMatch.slots);
+    if (selectedMatch.filled >= selectedMatch.slots) selectedMatch.status = 'full';
+    // Add to payments
+    const now = new Date();
+    const timeStr = 'Today ' + now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    payments.push({
+      id: payments.length+1, player: name, matchId: selectedMatch.id,
+      matchName: selectedMatch.name, fee: selectedMatch.fee, txn,
+      time: timeStr, status: 'pending', upi: '—'
+    });
+    renderMatches();
+  }
+  closeModal('joinModal');
+  showToast('✅ Joined! Room ID will be sent on WhatsApp within 30 mins.', 'success');
+}
+
+function hostMatch() {
+  const name  = document.getElementById('newMatchName').value.trim();
+  const map   = document.getElementById('newMap').value;
+  const mode  = document.getElementById('newMode').value;
+  const fee   = parseInt(document.getElementById('newFee').value);
+  const prize = parseInt(document.getElementById('newPrize').value);
+  const slots = parseInt(document.getElementById('newSlots').value);
+  if (!name || !fee || !prize || !slots) { showToast('⚠️ Fill all fields!', 'error'); return; }
+  matches.unshift({ id: Date.now(), name, map, mode, fee, prize, slots, filled:0, status:'open', roomId:'', roomPass:'' });
+  renderMatches();
+  closeModal('hostModal');
+  showToast('🚀 Match published successfully!', 'success');
+  document.getElementById('matches').scrollIntoView({behavior:'smooth'});
+}
+
+function showDetails(id) {
+  const m = matches.find(x => x.id === id);
+  showToast(`📋 ${m.name} | ${m.map} · ${m.mode} | ₹${m.fee} Entry | ₹${m.prize} Prize | ${m.slots-m.filled} slots left`, 'success');
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+function scrollTo(selector) {
+  const el = document.querySelector(selector);
+  if (el) el.scrollIntoView({behavior:'smooth'});
+}
+
+renderMatches();
+renderLeaderboard();
+</script>
+</body>
+</html>
